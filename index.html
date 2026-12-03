@@ -18,11 +18,13 @@
   body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 system-ui, sans-serif; }
   header { position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--line); }
   nav, main { max-width: 800px; margin: auto; padding: 12px 20px; }
-  nav { display: flex; align-items: center; justify-content: space-between; }
+  nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+  .switch { grid-column: 2; display: flex; align-items: center; gap: 12px; }
   nav strong { font-size: 1.4rem; }
-  nav a { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 8px;
+  nav a, nav button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 8px;
           background: var(--soft); color: var(--accent); font-size: 1.4rem; text-decoration: none; }
-  nav a:hover { background: var(--line); }
+  nav button { justify-self: end; padding: 0; border: 0; cursor: pointer; }
+  nav a:hover, nav button:hover { background: var(--line); }
   nav a:not([href]) { visibility: hidden; }
   main { padding-bottom: 80px; overflow-wrap: break-word; }
   h1 { font-size: 1.8rem; line-height: 1.25; }
@@ -40,13 +42,21 @@
   th, td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: normal; }
   th { color: var(--muted); }
 </style>
+<script>
+  // Thème choisi avec le bouton ; sans choix, on suit celui de l'appareil.
+  const root = document.documentElement;
+  root.style.colorScheme = localStorage.getItem("theme") ?? "";
+</script>
 </head>
 <body>
 <header>
   <nav>
-    <a id="prev" aria-label="Démo précédente">←</a>
-    <strong id="title"></strong>
-    <a id="next" aria-label="Démo suivante">→</a>
+    <div class="switch">
+      <a id="prev" aria-label="Démo précédente">←</a>
+      <strong id="title"></strong>
+      <a id="next" aria-label="Démo suivante">→</a>
+    </div>
+    <button id="theme" type="button"></button>
   </nav>
 </header>
 <main id="content"></main>
@@ -57,6 +67,23 @@
   const demos = ["s6", "s7"];
 
   const $ = id => document.getElementById(id);
+
+  function isDark() {
+    const theme = root.style.colorScheme;
+    return theme ? theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+
+  function updateThemeButton() {
+    $("theme").textContent = isDark() ? "☀︎" : "☾";
+    $("theme").ariaLabel = $("theme").title = isDark() ? "Passer en mode clair" : "Passer en mode sombre";
+  }
+
+  $("theme").onclick = () => {
+    root.style.colorScheme = isDark() ? "light" : "dark";
+    localStorage.setItem("theme", root.style.colorScheme);
+    updateThemeButton();
+  };
+  updateThemeButton();
 
   function setArrow(id, demo) {
     if (demo) $(id).href = "#" + demo;
