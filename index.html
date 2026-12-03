@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FestivAR demos</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#fff, #14171c);
+    --soft: light-dark(#f2f5f8, #1e232b);
+    --line: light-dark(#d9dfe7, #333b47);
+    --text: light-dark(#1b222c, #e3e8ef);
+    --muted: light-dark(#566273, #9ba7b7);
+    --accent: light-dark(#1559b7, #86b7ff);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 system-ui, sans-serif; }
+  header { position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+  nav, main { max-width: 800px; margin: auto; padding: 12px 20px; }
+  nav { display: flex; align-items: center; justify-content: space-between; }
+  nav strong { font-size: 1.4rem; }
+  nav a { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 8px;
+          background: var(--soft); color: var(--accent); font-size: 1.4rem; text-decoration: none; }
+  nav a:hover { background: var(--line); }
+  nav a:not([href]) { visibility: hidden; }
+  main { padding-bottom: 80px; overflow-wrap: break-word; }
+  h1 { font-size: 1.8rem; line-height: 1.25; }
+  h2 { font-size: 1.25rem; line-height: 1.4; margin: 2.4em 0 .6em; }
+  h1, h2 { text-wrap: balance; }
+  li { margin: .4em 0; }
+  /* Les textes utilisent *...* comme du gras. */
+  em { font-style: normal; font-weight: 600; }
+  h2 em { font-weight: inherit; }
+  blockquote { margin: 1.5em 0; padding: 4px 20px; background: var(--soft); border-radius: 8px; }
+  code { background: var(--soft); padding: .1em .35em; border-radius: 4px; font-size: .88em; }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+  .table { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: normal; }
+  th { color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <nav>
+    <a id="prev" aria-label="Démo précédente">←</a>
+    <strong id="title"></strong>
+    <a id="next" aria-label="Démo suivante">→</a>
+  </nav>
+</header>
+<main id="content"></main>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+<script>
+  // Pour ajouter une démo : déposer s8.md à côté de ce fichier et ajouter "s8" ici.
+  const demos = ["s6", "s7"];
+
+  const $ = id => document.getElementById(id);
+
+  function setArrow(id, demo) {
+    if (demo) $(id).href = "#" + demo;
+    else $(id).removeAttribute("href");
+  }
+
+  async function show() {
+    const hash = location.hash.slice(1);
+    const demo = demos.includes(hash) ? hash : demos.at(-1);
+    const i = demos.indexOf(demo);
+
+    $("title").textContent = document.title = demo.toUpperCase() + " demo";
+    setArrow("prev", demos[i - 1]);
+    setArrow("next", demos[i + 1]);
+
+    let html;
+    try {
+      const res = await fetch(demo + ".md", { cache: "no-cache" });
+      if (!res.ok) throw new Error(res.status);
+      html = marked.parse(await res.text())
+        .replaceAll("<table>", '<div class="table"><table>')
+        .replaceAll("</table>", "</table></div>");
+    } catch {
+      html = "<p>Impossible de charger cette démo. Recharge la page.</p>";
+    }
+    // Ignore la réponse si on a changé de démo entre-temps.
+    if ($("title").textContent !== demo.toUpperCase() + " demo") return;
+    $("content").innerHTML = html;
+    scrollTo(0, 0);
+  }
+
+  addEventListener("hashchange", show);
+  show();
+</script>
+</body>
+</html>
