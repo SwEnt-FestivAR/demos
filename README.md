@@ -1,8 +1,8 @@
+[![Ouvrir le site des démos FestivAR](banner.svg)](https://swent-festivar.github.io/demos/)
+
 # FestivAR demos
 
 Le déroulé des démos de FestivAR, semaine par semaine.
-
-**Site : https://swent-festivar.github.io/demos/**
 
 ## Ajouter une démo
 
