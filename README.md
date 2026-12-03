@@ -1,1 +1,11 @@
-# demos
+# FestivAR demos
+
+Le déroulé des démos de FestivAR, semaine par semaine.
+
+**Site : https://swent-festivar.github.io/demos/**
+
+## Ajouter une démo
+
+1. Ajouter le texte à la racine du repo, par exemple `s8.md`.
+2. Ajouter `"s8"` à la liste `demos` dans `index.html`.
+3. Push sur `main` : le site se met à jour tout seul.
