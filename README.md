@@ -6,6 +6,6 @@ Le déroulé des démos de FestivAR, semaine par semaine.
 
 ## Ajouter une démo
 
-1. Ajouter le texte à la racine du repo, par exemple `s8.md`.
-2. Ajouter `"s8"` à la liste `demos` dans `index.html`.
+1. Ajouter le texte à la racine du repo, par exemple `s9.md`.
+2. Ajouter `"s9"` à la liste `demos` dans `index.html`.
 3. Push sur `main` : le site se met à jour tout seul.
