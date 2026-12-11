@@ -41,6 +41,21 @@
   table { width: 100%; border-collapse: collapse; font-size: .92rem; }
   th, td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: normal; }
   th { color: var(--muted); }
+
+  /* Choix entre le déroulé et la checklist d'une démo. */
+  .views { display: flex; width: fit-content; gap: 4px; margin-top: 20px; padding: 4px; border-radius: 10px; background: var(--soft); }
+  .views a { padding: 8px 16px; border-radius: 8px; color: var(--muted); font-weight: 600; text-decoration: none; }
+  .views a:hover { color: var(--text); }
+  .views a[aria-current="page"] { background: var(--bg); color: var(--text); box-shadow: 0 1px 3px rgb(0 0 0 / .2); }
+
+  /* Cases à cocher de la checklist. */
+  ul:has(> li.task) { padding: 0; }
+  li.task { list-style: none; margin: 0; }
+  li.task label { display: flex; align-items: flex-start; gap: 14px; padding: 10px 12px; border-radius: 8px; cursor: pointer; }
+  li.task label:hover { background: var(--soft); }
+  li.task input { flex: none; width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--accent); cursor: pointer; }
+  li.task input:checked + span { color: var(--muted); text-decoration: line-through; }
+  h2 .count { margin-left: 8px; color: var(--muted); font-size: .85em; font-weight: 500; font-variant-numeric: tabular-nums; }
 </style>
 <script>
   // Thème choisi avec le bouton ; sans choix, on suit celui de l'appareil.
@@ -59,12 +74,20 @@
     <button id="theme" type="button"></button>
   </nav>
 </header>
-<main id="content"></main>
+<main>
+  <div id="views" class="views" hidden>
+    <a id="view-demo">Déroulé</a>
+    <a id="view-checklist">Checklist</a>
+  </div>
+  <div id="content"></div>
+</main>
 
 <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
 <script>
   // Pour ajouter une démo : déposer s10.md à côté de ce fichier et ajouter "s10" ici.
   const demos = ["s6", "s7", "s8", "s9"];
+  // Démos qui ont aussi une checklist (fichier s9-checklist.md, par exemple).
+  const checklists = ["s9"];
 
   const $ = id => document.getElementById(id);
 
@@ -90,10 +113,61 @@
     else $(id).removeAttribute("href");
   }
 
+  // Rend cliquables les cases « - [ ] » et garde leur état dans ce navigateur.
+  function setUpChecklist(file) {
+    for (const box of $("content").querySelectorAll("li > input[type=checkbox]")) {
+      const li = box.parentElement;
+      const label = document.createElement("label");
+      const text = document.createElement("span");
+      text.append(...[...li.childNodes].filter(node => node !== box));
+      label.append(box, text);
+      li.append(label);
+      li.className = "task";
+
+      const key = "check:" + file + ":" + text.textContent.trim();
+      box.disabled = false;
+      try { box.checked = localStorage.getItem(key) === "1"; } catch {}
+      box.onchange = () => {
+        try { box.checked ? localStorage.setItem(key, "1") : localStorage.removeItem(key); } catch {}
+        updateCounts();
+      };
+    }
+    updateCounts();
+  }
+
+  // Ajoute « cochées / total » à côté de chaque personne.
+  function updateCounts() {
+    for (const h2 of $("content").querySelectorAll("h2")) {
+      const list = h2.nextElementSibling;
+      const boxes = list ? list.querySelectorAll("input[type=checkbox]") : [];
+      if (!boxes.length) continue;
+      const done = [...boxes].filter(box => box.checked).length;
+      let count = h2.querySelector(".count");
+      if (!count) {
+        count = document.createElement("span");
+        count.className = "count";
+        h2.append(count);
+      }
+      count.textContent = done + "/" + boxes.length;
+    }
+  }
+
+  let request = 0;
+
   async function show() {
     const hash = location.hash.slice(1);
-    const demo = demos.includes(hash) ? hash : demos.at(-1);
+    const isChecklist = hash.endsWith("-checklist") && checklists.includes(hash.slice(0, -10));
+    const demo = isChecklist ? hash.slice(0, -10) : demos.includes(hash) ? hash : demos.at(-1);
+    const file = isChecklist ? demo + "-checklist" : demo;
     const i = demos.indexOf(demo);
+    const current = ++request;
+
+    $("views").hidden = !checklists.includes(demo);
+    $("view-demo").href = "#" + demo;
+    $("view-checklist").href = "#" + demo + "-checklist";
+    $("view-demo").removeAttribute("aria-current");
+    $("view-checklist").removeAttribute("aria-current");
+    $(isChecklist ? "view-checklist" : "view-demo").setAttribute("aria-current", "page");
 
     $("title").textContent = document.title = demo.toUpperCase() + " demo";
     setArrow("prev", demos[i - 1]);
@@ -101,7 +175,7 @@
 
     let html;
     try {
-      const res = await fetch(demo + ".md", { cache: "no-cache" });
+      const res = await fetch(file + ".md", { cache: "no-cache" });
       if (!res.ok) throw new Error(res.status);
       html = marked.parse(await res.text())
         .replaceAll("<table>", '<div class="table"><table>')
@@ -109,9 +183,10 @@
     } catch {
       html = "<p>Impossible de charger cette démo. Recharge la page.</p>";
     }
-    // Ignore la réponse si on a changé de démo entre-temps.
-    if ($("title").textContent !== demo.toUpperCase() + " demo") return;
+    // Ignore la réponse si on a changé de page entre-temps.
+    if (current !== request) return;
     $("content").innerHTML = html;
+    if (isChecklist) setUpChecklist(file);
     scrollTo(0, 0);
   }
 

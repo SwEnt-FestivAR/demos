@@ -9,3 +9,5 @@ Le déroulé des démos de FestivAR, semaine par semaine.
 1. Ajouter le texte à la racine du repo, par exemple `s10.md`.
 2. Ajouter `"s10"` à la liste `demos` dans `index.html`.
 3. Push sur `main` : le site se met à jour tout seul.
+
+Pour ajouter une checklist à une démo : déposer `s10-checklist.md` (cases `- [ ]`) et ajouter `"s10"` à la liste `checklists` dans `index.html`.
