@@ -1,8 +1,6 @@
 <!-- Co-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com> -->
 [![Ouvrir le site des démos FestivAR](banner.svg)](https://swent-festivar.github.io/demos/)
 
-# FestivAR demos
-
 Le déroulé des démos de FestivAR, semaine par semaine.
 
 ## Ajouter une démo
